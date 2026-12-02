@@ -33,9 +33,9 @@ const CONFIG = {
 
   // true  = toutes les cases s'ouvrent, quelle que soit la date (pour tester)
   // false = une case ne s'ouvre qu'à partir de son jour
-  modeTest: true,
+  modeTest: false,
 
-  melangerCases: true,    // true = cases dans le désordre, false = 1 à 24 dans l'ordre
+  melangerCases: false,    // true = cases dans le désordre, false = 1 à 24 dans l'ordre
   neige: true,            // true = flocons de neige qui tombent
   bougies: true,          // true = bougies flottantes
 };
