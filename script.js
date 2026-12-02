@@ -142,7 +142,7 @@
       const jour = +btn.dataset.jour;
       const etat = btn.querySelector(".case-etat");
       btn.classList.remove("verrouillee", "ouverte", "aujourdhui");
-      btn.querySelectorAll(".mini-sceau, .badge").forEach((e) => e.remove());
+      btn.querySelectorAll(".mini-sceau, .badge, .halo").forEach((e) => e.remove());
 
       if (estAujourdhui(jour)) {
         const b = document.createElement("span");
@@ -165,7 +165,12 @@
         libelle = "Scellée";
         etat.innerHTML = CADENAS + libelle;
       } else {
-        if (estAujourdhui(jour)) btn.classList.add("aujourdhui");
+        if (estAujourdhui(jour)) {
+          btn.classList.add("aujourdhui");
+          const halo = document.createElement("span");
+          halo.className = "halo";
+          btn.appendChild(halo);
+        }
         libelle = "À ouvrir";
         etat.textContent = libelle;
       }
@@ -223,6 +228,7 @@
     $(".zone-enveloppe").style.display = "";
 
     scene.classList.add("visible");
+    document.body.classList.add("lecture"); // met le décor en pause
     scene.setAttribute("aria-hidden", "false");
 
     // 1. L'enveloppe arrive en volant
@@ -266,6 +272,7 @@
     annulerMinuteurs();
     etape = "ferme";
     scene.classList.remove("visible");
+    document.body.classList.remove("lecture");
     scene.setAttribute("aria-hidden", "true");
     setTimeout(() => {
       parchemin.classList.remove("visible");
@@ -367,7 +374,7 @@
 <g fill="#fff4d6">`;
     for (let y = 702, i = 0; y < 800; y += 9, i++) {
       const w = 70 - i * 5 + h() * 20;
-      s += `<rect class="reflet" x="${1270 - w / 2}" y="${y}" width="${w}" height="2.5" rx="1.25"/>`;
+      s += `<rect opacity="${0.5 - i * 0.035}" x="${1270 - w / 2}" y="${y}" width="${w}" height="2.5" rx="1.25"/>`;
     }
     s += `</g>
 
@@ -386,10 +393,10 @@
 
 <!-- Château -->
 <g fill="url(#gChateau)">`;
-    const fenetres = [];
+    const fenetres = [], fenAllumees = [];
     const fen = (x, y, w, hh, prob) => {
       const allumee = h() < prob;
-      fenetres.push(`<rect ${allumee ? 'class="fenetre" fill="#ffcf6e" filter="url(#fLueur)"' : 'fill="#1e2050"'} x="${x}" y="${y}" width="${w}" height="${hh}" rx="${w / 2}"/>`);
+      (allumee ? fenAllumees : fenetres).push(`<rect fill="${allumee ? "#ffcf6e" : "#1e2050"}" x="${x}" y="${y}" width="${w}" height="${hh}" rx="${w / 2}"/>`);
     };
     // Bâtiments : [x, haut, largeur, type, hauteur du toit]
     const batiments = [
@@ -426,7 +433,7 @@
       s += `<rect x="${c + l / 2 - 4}" y="${haut}" width="4" height="${BAS - haut}" fill="#3a3f8a" opacity=".35"/>`;
       for (let fy = haut + 16; fy < BAS - 24; fy += 32) fen(c - 3, fy, 6, 13, 0.6);
     });
-    s += `</g><g>${fenetres.join("")}</g>`;
+    s += `</g><g>${fenetres.join("")}</g><g filter="url(#fLueur)">${fenAllumees.join("")}</g>`;
 
     // Forêt de sapins
     const sapin = (x, base, ht, couleur, neige) => {
@@ -455,56 +462,50 @@
   }
 
   function ciel() {
+    // 1) étoiles fixes : dessinées une seule fois
     const canvas = $("#etoiles");
-    const ctx = canvas.getContext("2d");
-    let etoiles = [], filante = null, prochaineFilante = performance.now() + 4000;
-    function taille() {
-      const dpr = Math.min(devicePixelRatio || 1, 2);
-      canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    function dessine() {
+      canvas.width = innerWidth;
+      canvas.height = innerHeight;
+      const f = canvas.getContext("2d");
+      f.fillStyle = "#fffaf0";
       const n = Math.round(innerWidth * innerHeight / 4500);
-      etoiles = Array.from({ length: n }, () => {
-        const brillante = Math.random() < 0.06;
-        return {
-          x: Math.random() * innerWidth, y: Math.pow(Math.random(), 1.4) * innerHeight * 0.75,
-          r: brillante ? 1.2 + Math.random() * 0.8 : 0.3 + Math.random() * 0.9,
-          a: brillante ? 0.9 : 0.25 + Math.random() * 0.6,
-          v: 0.5 + Math.random() * 2, p: Math.random() * 6.3, brillante,
-        };
-      });
+      for (let i = 0; i < n; i++) {
+        f.globalAlpha = 0.25 + Math.random() * 0.6;
+        f.beginPath();
+        f.arc(Math.random() * innerWidth, Math.pow(Math.random(), 1.4) * innerHeight * 0.75, 0.3 + Math.random() * 0.9, 0, 6.283);
+        f.fill();
+      }
     }
-    taille();
-    addEventListener("resize", taille);
-    (function anime(t) {
-      ctx.clearRect(0, 0, innerWidth, innerHeight);
-      etoiles.forEach((e) => {
-        const a = e.a * (0.65 + 0.35 * Math.sin(t / 1000 * e.v + e.p));
-        ctx.globalAlpha = a;
-        ctx.fillStyle = "#fffaf0";
-        ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, 6.283); ctx.fill();
-        if (e.brillante) { // petite croix lumineuse
-          ctx.globalAlpha = a * 0.35;
-          ctx.fillRect(e.x - e.r * 4, e.y - 0.4, e.r * 8, 0.8);
-          ctx.fillRect(e.x - 0.4, e.y - e.r * 4, 0.8, e.r * 8);
-        }
-      });
-      // étoile filante
-      if (!filante && t > prochaineFilante) {
-        filante = { x: Math.random() * innerWidth * 0.7, y: Math.random() * innerHeight * 0.3, vie: 0 };
-      }
-      if (filante) {
-        filante.vie += 1;
-        const k = filante.vie / 45, x = filante.x + k * 380, y = filante.y + k * 150;
-        const g = ctx.createLinearGradient(x - 120, y - 47, x, y);
-        g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(255,250,230,.9)");
-        ctx.globalAlpha = Math.sin(Math.PI * Math.min(k, 1));
-        ctx.strokeStyle = g; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(x - 120, y - 47); ctx.lineTo(x, y); ctx.stroke();
-        if (k >= 1) { filante = null; prochaineFilante = t + 7000 + Math.random() * 9000; }
-      }
-      ctx.globalAlpha = 1;
-      requestAnimationFrame(anime);
-    })(0);
+    dessine();
+    let attente;
+    addEventListener("resize", () => { clearTimeout(attente); attente = setTimeout(dessine, 200); });
+
+    // 2) étoiles brillantes qui scintillent (animation CSS)
+    const zone = $("#scintillantes");
+    for (let i = 0; i < 28; i++) {
+      const e = document.createElement("span");
+      e.className = "scintille";
+      e.style.left = Math.random() * 100 + "%";
+      e.style.top = Math.pow(Math.random(), 1.4) * 70 + "%";
+      e.style.animationDuration = (2 + Math.random() * 4) + "s";
+      e.style.animationDelay = (-Math.random() * 6) + "s";
+      e.style.scale = String(0.6 + Math.random() * 0.7);
+      zone.appendChild(e);
+    }
+
+    // 3) étoile filante de temps en temps
+    const filante = document.createElement("span");
+    filante.className = "filante";
+    zone.appendChild(filante);
+    (function lance() {
+      filante.style.left = (5 + Math.random() * 60) + "%";
+      filante.style.top = (3 + Math.random() * 30) + "%";
+      filante.classList.remove("active");
+      void filante.offsetWidth;
+      filante.classList.add("active");
+      setTimeout(lance, 7000 + Math.random() * 9000);
+    })();
   }
 
   function decor() {
@@ -527,36 +528,25 @@
     }
 
     if (CONFIG.neige) {
-      const canvas = $("#neige");
-      const ctx = canvas.getContext("2d");
-      let flocons = [];
-      function taille() {
-        canvas.width = innerWidth;
-        canvas.height = innerHeight;
-        flocons = Array.from({ length: Math.round(innerWidth / 9) }, () => {
-          const z = 0.25 + Math.random() * 0.75; // profondeur : petit = loin
-          return {
-            x: Math.random() * canvas.width, y: Math.random() * canvas.height, z,
-            r: 0.5 + z * 2.6, v: 0.25 + z * 1.1, o: Math.random() * 6.3, a: 0.25 + z * 0.6,
-          };
-        });
+      // Flocons animés en CSS : la carte graphique s'en charge, très fluide
+      const zone = $("#neige");
+      const nombre = innerWidth < 600 ? 45 : 85;
+      for (let i = 0; i < nombre; i++) {
+        const z = 0.25 + Math.random() * 0.75; // profondeur : petit = loin
+        const f = document.createElement("span");
+        f.className = "flocon";
+        f.style.left = Math.random() * 100 + "%";
+        f.style.animationDuration = (22 - z * 13) + "s";
+        f.style.animationDelay = (-Math.random() * 22) + "s";
+        const c = document.createElement("span");
+        const d = 2 + z * 5;
+        c.style.width = c.style.height = d + "px";
+        c.style.opacity = 0.35 + z * 0.6;
+        c.style.animationDuration = (3 + Math.random() * 4) + "s";
+        c.style.animationDelay = (-Math.random() * 6) + "s";
+        f.appendChild(c);
+        zone.appendChild(f);
       }
-      taille();
-      addEventListener("resize", taille);
-      (function anime() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        flocons.forEach((f) => {
-          f.y += f.v; f.o += 0.008 + f.z * 0.01; f.x += Math.sin(f.o) * 0.35 * f.z + 0.15;
-          if (f.y > canvas.height + 6) { f.y = -6; f.x = Math.random() * canvas.width; }
-          if (f.x > canvas.width + 6) f.x = -6;
-          const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
-          g.addColorStop(0, `rgba(255,255,255,${f.a})`);
-          g.addColorStop(1, "rgba(255,255,255,0)");
-          ctx.fillStyle = g;
-          ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
-        });
-        requestAnimationFrame(anime);
-      })();
     }
   }
   /* ---------- Événements ---------- */
