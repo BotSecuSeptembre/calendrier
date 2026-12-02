@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendrier de l'Avent de Poudlard</title>
+
+  <!-- Polices (si pas d'Internet, des polices de secours sont utilisées) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600&family=IM+Fell+English:ital@0;1&family=Parisienne&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== Décor : ciel étoilé, neige, bougies flottantes ===== -->
+  <div id="etoiles" aria-hidden="true"></div>
+  <div id="bougies" aria-hidden="true"></div>
+  <canvas id="neige" aria-hidden="true"></canvas>
+
+  <!-- ===== En-tête ===== -->
+  <header class="entete">
+    <div class="ornement">✦ ⚡ ✦</div>
+    <h1 id="titre"></h1>
+    <p id="sous-titre"></p>
+  </header>
+
+  <!-- ===== Les 24 cases (générées par script.js) ===== -->
+  <main id="calendrier" class="calendrier"></main>
+
+  <footer class="pied">
+    <span id="compteur"></span>
+    <button id="reinitialiser" class="lien-discret" type="button">Refermer toutes les lettres</button>
+  </footer>
+
+  <!-- ===== Message "trop tôt" ===== -->
+  <div id="toast" class="toast" role="status"></div>
+
+  <!-- ===== Scène d'ouverture : enveloppe puis lettre ===== -->
+  <div id="scene" class="scene" aria-hidden="true">
+
+    <div class="zone-enveloppe">
+      <div id="enveloppe" class="enveloppe" role="button" tabindex="0" aria-label="Ouvrir l'enveloppe">
+        <div class="env-dos"></div>
+        <div class="env-lettre">
+          <div class="mini-lettre"><span class="mini-titre"></span></div>
+        </div>
+        <div class="env-face"><span class="env-adresse"></span></div>
+        <div class="env-rabat"></div>
+        <div class="sceau">
+          <div class="sceau-entier"></div>
+          <div class="sceau-moitie gauche"></div>
+          <div class="sceau-moitie droite"></div>
+        </div>
+      </div>
+      <p id="indice" class="indice">Cliquez sur l'enveloppe pour briser le sceau</p>
+    </div>
+
+    <article id="parchemin" class="parchemin" aria-live="polite">
+      <button id="fermer" class="fermer" type="button" aria-label="Fermer la lettre">✕</button>
+      <div class="parchemin-contenu">
+        <p class="lettre-date"></p>
+        <h2 class="lettre-titre"></h2>
+        <div class="lettre-image"></div>
+        <div class="lettre-texte"></div>
+        <p class="lettre-signature"></p>
+        <div class="lettre-sceau"></div>
+      </div>
+    </article>
+
+  </div>
+
+  <!-- Le contenu (à modifier) PUIS le moteur du calendrier -->
+  <script src="lettres.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
