@@ -14,14 +14,22 @@
 </head>
 <body>
 
-  <!-- ===== Décor : ciel étoilé, neige, bougies flottantes ===== -->
-  <div id="etoiles" aria-hidden="true"></div>
-  <div id="bougies" aria-hidden="true"></div>
-  <canvas id="neige" aria-hidden="true"></canvas>
+  <!-- ===== Décor : ciel, aurore, étoiles, château, forêt, brume, neige ===== -->
+  <div id="decor" aria-hidden="true">
+    <div class="aurore"></div>
+    <canvas id="etoiles"></canvas>
+    <svg id="paysage" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice"></svg>
+    <div class="brume b1"></div>
+    <div class="brume b2"></div>
+    <div id="bougies"></div>
+    <canvas id="neige"></canvas>
+    <div class="grain"></div>
+    <div class="vignette"></div>
+  </div>
 
   <!-- ===== En-tête ===== -->
   <header class="entete">
-    <div class="ornement">✦ ⚡ ✦</div>
+    <div class="filet">✦</div>
     <h1 id="titre"></h1>
     <p id="sous-titre"></p>
   </header>
